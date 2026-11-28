@@ -22,7 +22,7 @@ K.MODIFIERS = {
 local NEVER = {
 	ENTER = true, BACKSPACE = true, BUTTON1 = true, BUTTON2 = true,
 	["SHIFT-ENTER"] = true, ["CTRL-ENTER"] = true,
-	["CTRL-SHIFT-F10"] = true, ["CTRL-SHIFT-F11"] = true, ["CTRL-SHIFT-F12"] = true,
+	["CTRL-SHIFT-F9"] = true, ["CTRL-SHIFT-F10"] = true, ["CTRL-SHIFT-F11"] = true, ["CTRL-SHIFT-F12"] = true,
 }
 
 function K.Refused(combo)

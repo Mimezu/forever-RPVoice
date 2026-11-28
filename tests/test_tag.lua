@@ -25,8 +25,11 @@ check("rp off, English: translate only", RPV.BuildTag({ race = "Orc", faction = 
 	"[[RPV race=Orc; faction=Horde; sex=male; chat=SAY; lang=english; rp=off]] ")
 check("rp on: no field", RPV.BuildTag({ race = "Orc", faction = "Horde", sex = "male", chat = "SAY", rp = "on" }),
 	"[[RPV race=Orc; faction=Horde; sex=male; chat=SAY]] ")
-check("short tag: no rp", RPV.BuildTag({ race = "Orc", faction = "Horde", sex = "male", chat = "SAY", rp = "off" }, true),
-	"[[RPV race=Orc; faction=Horde; sex=male; chat=SAY]] ")
+check("short tag keeps rp=off", RPV.BuildTag({ race = "Orc", faction = "Horde", sex = "male", chat = "SAY", rp = "off" }, true),
+	"[[RPV race=Orc; faction=Horde; sex=male; chat=SAY; rp=off]] ")
+check("talk voice", RPV.TalkAction("voice", "english"), "voice")
+check("talk plain english", RPV.TalkAction("plain", "english"), "translate")
+check("talk plain same", RPV.TalkAction("plain", "same"), nil)
 check("channel officer", RPV.ChannelKey("OFFICER"), "GUILD")
 check("channel instance", RPV.ChannelKey("INSTANCE_CHAT"), "RAID")
 check("channel say", RPV.ChannelKey("SAY"), "SAY")

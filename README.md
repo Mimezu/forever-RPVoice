@@ -14,10 +14,12 @@ Rewrites your chat line, typed or spoken, in your character's roleplay voice, us
 2. Or hold Ctrl+Enter, talk, release. On a pad: Gamepad Companion, Choose › Gamepad › Talk.
 3. Check the new line, then press Enter.
 
-- Nothing is ever sent for you.
+- Talk: Voice or Plain (/rpv, Voice). Plain: your words as said; translated with English.
+- WoW Helper, Voice: Toggle (press, talk, press again), Auto-send (talk lines sent for you).
+- Typed lines are never sent for you.
 - `{a joke about gnomes}` or `insert joke here` lets the character write that part.
 - Language: English translates any line first (/rpv, Voice). Off + English: translation only.
-- Leave Ctrl+Shift+F10, F11 and F12 unbound in WoW.
+- Leave Ctrl+Shift+F9, F10, F11 and F12 unbound in WoW.
 - Window key and minimap icon: /rpv, Keys.
 - `helper\RPVoice.ahk` is the old AutoHotkey helper: WoW Helper replaces it. Run one, not both.
 

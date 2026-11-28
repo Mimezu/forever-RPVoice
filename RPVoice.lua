@@ -9,13 +9,16 @@
 --   4. helper asks BridgeControl, then re-presses Ctrl+Shift+F11 and pastes the answer
 -- You still press Enter yourself.
 -- For speech, the helper first presses Ctrl+Shift+F10: the chat box opens (or its
--- text is selected) and the transcript is pasted in before step 1.
+-- text is selected) and the transcript is pasted in. Step 1 is then Ctrl+Shift+F9: tagged as
+-- the Talk setting says (Voice: as Shift+Enter; Plain: rp=off to translate with Language
+-- English, else no tag and the words stay as heard).
 
 local RPV = RPVoiceTag
 
 local TAG_KEY = "F12"
 local UNTAG_KEY = "F11"
 local OPEN_KEY = "F10"
+local TALK_KEY = "F9"
 local TAG_TIMEOUT = 2 -- seconds; a tag still there after this is removed
 
 local function Print(msg)
@@ -46,6 +49,7 @@ local function CharDB()
 	db.native = OneOf(RPV.NATIVE, db.native)
 	db.length = OneOf(RPV.LENGTHS, db.length)
 	db.lang = OneOf(RPV.LANGS, db.lang)
+	db.talk = OneOf(RPV.TALKS, db.talk)
 	-- db.race: nil = the character's real race, otherwise a name from RPV.RACE_LIST
 	if db.race and OneOf(RPV.RACE_LIST, db.race) ~= db.race then db.race = nil end
 	db.channels = db.channels or {}
@@ -120,10 +124,11 @@ local function Untag(editBox)
 	editBox:HighlightText()
 end
 
-local function Tag(editBox)
+-- plain: a talk's line translated only (rp=off), whatever RP Voice and the channel switches say.
+local function Tag(editBox, plain)
 	local db = CharDB()
 	-- (off: nothing, unless Language English: the helper then only translates)
-	if not db.enabled and db.lang ~= "english" then
+	if not plain and not db.enabled and db.lang ~= "english" then
 		Warn("RP Voice off")
 		return
 	end
@@ -137,8 +142,9 @@ local function Tag(editBox)
 	end
 
 	local info = SpeakerInfo(editBox)
+	if plain then info.rp = "off" end
 	local channel = RPV.ChannelKey(info.chat)
-	if db.channels[channel] == false then
+	if not plain and db.channels[channel] == false then
 		Warn("RP Voice off in " .. RPV.ChannelLabel(channel))
 		return
 	end
@@ -168,10 +174,24 @@ local function Tag(editBox)
 	end)
 end
 
+-- A talk's line (helper, after pasting the transcript): as the Talk setting says.
+local function TagTalk(editBox)
+	local db = CharDB()
+	local action = RPV.TalkAction(db.talk, db.lang)
+	if action == "voice" then
+		Tag(editBox)
+	elseif action == "translate" then
+		Tag(editBox, true)
+	end
+	-- (nil: no tag, the helper leaves the words as heard)
+end
+
 local function OnKeyDown(editBox, key)
 	if not (IsControlKeyDown() and IsShiftKeyDown()) then return end
 	if key == TAG_KEY then
 		Tag(editBox)
+	elseif key == TALK_KEY then
+		TagTalk(editBox)
 	elseif key == UNTAG_KEY then
 		Untag(editBox)
 	elseif key == OPEN_KEY then

@@ -38,6 +38,7 @@ RPV.TONES = { "natural", "friendly", "gruff", "noble", "sly", "scholarly", "chee
 RPV.NATIVE = { "few", "none", "many" }       -- how many words in the race's own language
 RPV.LENGTHS = { "same", "shorter", "longer" }
 RPV.LANGS = { "same", "english" }            -- same: answer in the typed language; english: translate first
+RPV.TALKS = { "voice", "plain" }             -- what a talk (helper's Ctrl+Enter / pad Talk) becomes
 RPV.RACE_LIST = { "Human", "Dwarf", "Night Elf", "Gnome", "Orc", "Forsaken", "Tauren", "Troll" }
 
 -- Chat types the player can switch on or off, in display order.
@@ -112,9 +113,18 @@ function RPV.BuildTag(info, short)
 				parts[#parts + 1] = key .. "=" .. value
 			end
 		end
-		if info.rp == "off" then parts[#parts + 1] = "rp=off" end
 	end
+	-- (kept in the short tag too: without it a long line would get the voice)
+	if info.rp == "off" then parts[#parts + 1] = "rp=off" end
 	return RPV.TAG_OPEN .. table.concat(parts, "; ") .. RPV.TAG_CLOSE
+end
+
+-- What a talk's line gets (Ctrl+Shift+F9 from the helper, after the transcript is pasted):
+-- "voice" as Shift+Enter, "translate" (Plain with Language English), or nil: left as heard.
+function RPV.TalkAction(talk, lang)
+	if talk ~= "plain" then return "voice" end
+	if lang == "english" then return "translate" end
+	return nil
 end
 
 -- Lines the helper should not touch: empty, or a slash command not yet parsed.

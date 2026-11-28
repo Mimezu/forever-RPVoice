@@ -12,14 +12,20 @@ WoW addons cannot reach the network, so RP Voice has two parts.
 3. The helper presses Ctrl+Shift+F11. The addon restores the line, selected.
 4. The helper asks BridgeControl, then presses Ctrl+Shift+F11 again and pastes the answer.
 
-You always press Enter yourself.
+You press Enter yourself, except for a talk with WoW Helper's Auto-send on.
 
 ## Hold Ctrl+Enter to talk
 
 1. The helper records the microphone while you hold the keys (or a pad key set to Talk in Gamepad Companion).
 2. On release, BridgeControl transcribes it (`/v1/audio/transcriptions`, about half a second; no language hint: French comes back as French).
 3. The helper presses Ctrl+Shift+F10: the addon opens the chat box, or selects its text.
-4. The transcript is pasted in, then rewritten as with Shift+Enter.
+4. The transcript is pasted in. The helper presses Ctrl+Shift+F9 and the addon tags it as the Talk setting says:
+   - Voice: as Shift+Enter (the voice, the channel switches, RP Voice on or off).
+   - Plain with Language English: tagged `rp=off`, translated only, whatever RP Voice and the channel switches say.
+   - Plain with Language Same: no tag; your words stay as heard.
+5. Auto-send on (WoW Helper, Voice): the helper presses Enter.
+
+WoW Helper, Voice, Toggle: press Ctrl+Enter (or Talk) once to start, once more to stop, not held. A talk not stopped ends after 60 s.
 
 ## Language English
 
@@ -36,4 +42,4 @@ You always press Enter yourself.
 
 ## Helper settings
 
-The top of WoW Helper's `src/voice.rs` (and of `helper\RPVoice.ahk`) sets the hotkeys, the model (`gpt-6-luna`), fast mode, reasoning effort (`medium`), the BridgeControl addresses and the timeout. WoW Helper: Pad page, Voice, On.
+The top of WoW Helper's `src/voice.rs` (and of `helper\RPVoice.ahk`) sets the hotkeys, the model (`gpt-6-luna`), fast mode, reasoning effort (`medium`), the BridgeControl addresses and the timeout. WoW Helper: Pad page, Voice: On, Toggle, Auto-send (`voice-settings.txt`: `voice on`, `talk toggle`, `send on`).

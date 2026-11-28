@@ -6,7 +6,7 @@ local RPV = RPVoiceTag
 local S = RPVoiceSkin
 local Core = RPVoiceCore
 
-local W, H = 660, 640
+local W, H = 660, 672
 local GOLD = { 1, 0.82, 0 }
 local NOTE = { 0.80, 0.77, 0.70 }
 local DIM = { 0.62, 0.60, 0.55 }
@@ -424,6 +424,7 @@ local function Describe()
 	local voice = Capitalize(db.style)
 	if db.tone ~= "natural" then voice = voice .. " · " .. Capitalize(db.tone) end
 	if db.lang == "english" then voice = voice .. " · English" end
+	if db.talk == "plain" then voice = voice .. " · Plain talk" end
 	return who, voice
 end
 
@@ -503,12 +504,15 @@ local function Build()
 	persona:SetPoint("TOPLEFT", LABEL_W + 6, -2); persona:SetPoint("RIGHT"); persona:SetHeight(80)
 
 	-- Voice -----------------------------------------------------------------
-	local voice = Card(content, "Voice", 0, top - 196, COL, 198)
+	local voice = Card(content, "Voice", 0, top - 196, COL, 230)
 	Segmented(Row(voice, "Rewrite"), RPV.STYLE_LIST, function() return DB().style end, function(v) DB().style = v end)
 	Stepper(Row(voice, "Tone"), RPV.TONES, Capitalize, function() return DB().tone end, function(v) DB().tone = v end)
 	Segmented(Row(voice, "Native words"), { "none", "few", "many" }, function() return DB().native end, function(v) DB().native = v end)
 	Segmented(Row(voice, "Length"), { "shorter", "same", "longer" }, function() return DB().length end, function(v) DB().length = v end)
 	Segmented(Row(voice, "Language"), RPV.LANGS, function() return DB().lang end, function(v) DB().lang = v end)
+	-- Talk (helper's Ctrl+Enter / pad Talk): Voice as typed lines, Plain the words as said (translated with English)
+	Segmented(Row(voice, "Talk"), RPV.TALKS, function() return DB().talk end, function(v) DB().talk = v end,
+		{ plain = "Your words, no voice" })
 
 	-- Personal touches ------------------------------------------------------
 	local x2 = COL + 10
@@ -534,7 +538,7 @@ local function Build()
 	Stacked(touches, "Never say", "", "avoid", "mon, lass")
 
 	-- Channels --------------------------------------------------------------
-	local chans = Card(content, "Rewrite in", x2, top - 196, COL, 198)
+	local chans = Card(content, "Rewrite in", x2, top - 196, COL, 230)
 	local note = chans:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
 	note:SetPoint("TOPRIGHT", -PAD, -12)
 	note:SetTextColor(DIM[1], DIM[2], DIM[3])
@@ -550,7 +554,7 @@ local function Build()
 	end
 
 	-- Keys ------------------------------------------------------------------
-	local keys = Card(content, "Keys", 0, top - 404, CW, 64)
+	local keys = Card(content, "Keys", 0, top - 436, CW, 64)
 	local keyRow = Row(keys, nil)
 	local x = 0
 	for _, entry in ipairs(Keys.ACTIONS) do
