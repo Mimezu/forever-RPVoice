@@ -180,26 +180,9 @@ local function OnKeyDown(editBox, key)
 end
 
 -- Speech (helper's hold Ctrl+Enter): Ctrl+Shift+F10 opens the chat box, or selects
--- its text when it is already open, so the transcript can be pasted in.
-local function ActiveEditBox()
-	if ChatFrameUtil and ChatFrameUtil.GetActiveWindow then return ChatFrameUtil.GetActiveWindow() end
-	if ChatEdit_GetActiveWindow then return ChatEdit_GetActiveWindow() end
-end
-
-local function OpenChat()
-	local editBox = ActiveEditBox()
-	if editBox and editBox:IsShown() then
-		editBox:SetFocus()
-		editBox:HighlightText()
-	elseif ChatFrameUtil and ChatFrameUtil.OpenChat then
-		ChatFrameUtil.OpenChat("")
-	elseif ChatFrame_OpenChat then
-		ChatFrame_OpenChat("")
-	end
-end
-
-local openButton = CreateFrame("Button", "RPVoiceOpenChatButton", UIParent)
-openButton:SetScript("OnClick", OpenChat)
+-- its text when it is already open (OnKeyDown above), so the transcript can be pasted in.
+-- Opening runs Blizzard's own OPENCHAT binding: opening chat from addon code taints the
+-- pad's chat bindings, and the next Esc then leaves the gamepad stuck until /reload.
 
 local hooked = {}
 
@@ -278,7 +261,7 @@ loader:RegisterEvent("PLAYER_LOGIN")
 loader:SetScript("OnEvent", function()
 	CharDB()
 	HookAll()
-	SetOverrideBindingClick(loader, true, "CTRL-SHIFT-" .. OPEN_KEY, "RPVoiceOpenChatButton")
+	SetOverrideBinding(loader, true, "CTRL-SHIFT-" .. OPEN_KEY, "OPENCHAT")
 	if FCF_OpenTemporaryWindow then
 		hooksecurefunc("FCF_OpenTemporaryWindow", HookAll)
 	end
