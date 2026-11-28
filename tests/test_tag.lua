@@ -21,6 +21,12 @@ check("no persona", RPV.BuildTag({ race = "Dwarf", faction = "Alliance", sex = "
 check("voice fields", RPV.BuildTag({ race = "Dwarf", faction = "Alliance", sex = "male", chat = "SAY",
 	style = "strong", tone = "cheerful", native = "none", length = "shorter", lang = "english", phrases = "By my beard!, Stone", avoid = "lass" }),
 	"[[RPV race=Dwarf; faction=Alliance; sex=male; chat=SAY; style=strong; tone=cheerful; native=none; length=shorter; lang=english; phrases=By my beard!, Stone; avoid=lass]] ")
+check("rp off, English: translate only", RPV.BuildTag({ race = "Orc", faction = "Horde", sex = "male", chat = "SAY", lang = "english", rp = "off" }),
+	"[[RPV race=Orc; faction=Horde; sex=male; chat=SAY; lang=english; rp=off]] ")
+check("rp on: no field", RPV.BuildTag({ race = "Orc", faction = "Horde", sex = "male", chat = "SAY", rp = "on" }),
+	"[[RPV race=Orc; faction=Horde; sex=male; chat=SAY]] ")
+check("short tag: no rp", RPV.BuildTag({ race = "Orc", faction = "Horde", sex = "male", chat = "SAY", rp = "off" }, true),
+	"[[RPV race=Orc; faction=Horde; sex=male; chat=SAY]] ")
 check("channel officer", RPV.ChannelKey("OFFICER"), "GUILD")
 check("channel instance", RPV.ChannelKey("INSTANCE_CHAT"), "RAID")
 check("channel say", RPV.ChannelKey("SAY"), "SAY")

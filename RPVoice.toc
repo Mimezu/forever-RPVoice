@@ -1,8 +1,8 @@
 ## Interface: 16001
 ## Title: RP Voice
-## Notes: Rewrites your chat line in your character's roleplay voice (with the RPVoice helper and BridgeControl). /rpv
+## Notes: Rewrites your chat line in your character's roleplay voice (with WoW Helper and BridgeControl). /rpv
 ## Author: Mimezu
-## Version: 0.4.1
+## Version: 0.4.2
 ## SavedVariables: RPVoiceDB
 ## SavedVariablesPerCharacter: RPVoiceCharDB
 ## IconTexture: Interface\Icons\INV_Misc_Note_02

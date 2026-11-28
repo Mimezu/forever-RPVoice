@@ -5,21 +5,21 @@ Rewrites your chat line, typed or spoken, in your character's roleplay voice, us
 ## Install
 
 1. Put the `RPVoice` folder in `_forever_\Interface\AddOns\`.
-2. Install AutoHotkey v2.
+2. Run WoW Helper (Pad page, Voice: On).
 3. Run BridgeControl.
 
 ## Use
 
-1. Double-click `helper\RPVoice.ahk` (or let it start with Windows).
-2. In WoW Forever, type a line in chat and press Shift+Enter.
-3. Or hold Ctrl+Enter, talk, release.
-4. Check the new line, then press Enter.
+1. In WoW Forever, type a line in chat and press Shift+Enter.
+2. Or hold Ctrl+Enter, talk, release. On a pad: Gamepad Companion, Choose › Gamepad › Talk.
+3. Check the new line, then press Enter.
 
 - Nothing is ever sent for you.
 - `{a joke about gnomes}` or `insert joke here` lets the character write that part.
-- Language: English translates any line first (/rpv, Voice).
+- Language: English translates any line first (/rpv, Voice). Off + English: translation only.
 - Leave Ctrl+Shift+F10, F11 and F12 unbound in WoW.
 - Window key and minimap icon: /rpv, Keys.
+- `helper\RPVoice.ahk` is the old AutoHotkey helper: WoW Helper replaces it. Run one, not both.
 
 | Command | |
 |---|---|
@@ -36,7 +36,8 @@ Settings are saved per character, in `WTF\Account\<account>\<realm>\<character>\
 
 ```
 lua5.1 tests\test_tag.lua
-AutoHotkey64.exe helper\RPVoice.ahk --test "[[RPV race=Dwarf; faction=Alliance; sex=male; chat=SAY]] good morning"
+WowHelper.exe --voice-test "[[RPV race=Dwarf; faction=Alliance; sex=male; chat=SAY]] good morning"
+WowHelper.exe --voice-stt talk.wav
 ```
 
 ## More

@@ -3,7 +3,7 @@
 WoW addons cannot reach the network, so RP Voice has two parts.
 
 - **The addon** knows who you are playing. When the helper asks, it puts a short tag in front of your chat line, for example `[[RPV race=Orc; faction=Horde; sex=male; chat=SAY]]`. It puts your line back as soon as the tag has been copied.
-- **The helper** (`helper\RPVoice.ahk`, AutoHotkey v2) runs on Windows. It sends the tagged line to BridgeControl (`http://127.0.0.1:18080`) and pastes the answer back into the chat box. Its hotkeys only work while WoW Forever (`_forever_\Wow.exe`) is the active window.
+- **The helper** is WoW Helper (`C:\games\WowHelper`, its `docs/VOICE.md`; before 0.4.2 `helper\RPVoice.ahk`, AutoHotkey v2, kept here and still working the same way). It sends the tagged line to BridgeControl (`http://127.0.0.1:18080`) and pastes the answer back into the chat box. Its hotkeys only work while WoW is the active window.
 
 ## Shift+Enter, step by step
 
@@ -16,10 +16,15 @@ You always press Enter yourself.
 
 ## Hold Ctrl+Enter to talk
 
-1. The helper records the microphone while you hold the keys.
-2. On release, BridgeControl transcribes it (`/v1/audio/transcriptions`, about half a second).
+1. The helper records the microphone while you hold the keys (or a pad key set to Talk in Gamepad Companion).
+2. On release, BridgeControl transcribes it (`/v1/audio/transcriptions`, about half a second; no language hint: French comes back as French).
 3. The helper presses Ctrl+Shift+F10: the addon opens the chat box, or selects its text.
 4. The transcript is pasted in, then rewritten as with Shift+Enter.
+
+## Language English
+
+- RP Voice on: the rewrite translates the line first, then gives it the voice.
+- RP Voice off: the addon still tags the line, with `rp=off`; the helper only translates it into plain English. Off with Language Same: nothing happens.
 
 ## Rewrite rules
 
@@ -31,4 +36,4 @@ You always press Enter yourself.
 
 ## Helper settings
 
-The top of `helper\RPVoice.ahk` sets the hotkeys, the model (`gpt-6-luna`), fast mode, reasoning effort (`medium`), the BridgeControl addresses and the timeout.
+The top of WoW Helper's `src/voice.rs` (and of `helper\RPVoice.ahk`) sets the hotkeys, the model (`gpt-6-luna`), fast mode, reasoning effort (`medium`), the BridgeControl addresses and the timeout. WoW Helper: Pad page, Voice, On.

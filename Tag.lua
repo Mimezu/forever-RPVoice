@@ -84,7 +84,8 @@ function RPV.RaceName(raceFile, raceLocalized)
 	return RPV.RACE_NAMES[raceFile or ""] or RPV.Clean(raceLocalized or raceFile or "Adventurer")
 end
 
--- info: { race, faction, sex, chat, name, persona, style, tone, native, length, phrases, avoid }
+-- info: { race, faction, sex, chat, name, persona, style, tone, native, length, lang, phrases, avoid,
+--   rp }. rp = "off" (RP Voice off, Language English): the helper translates only, no voice.
 -- short = true leaves out name and persona (used when the box will not take a long line).
 function RPV.BuildTag(info, short)
 	local parts = {
@@ -111,6 +112,7 @@ function RPV.BuildTag(info, short)
 				parts[#parts + 1] = key .. "=" .. value
 			end
 		end
+		if info.rp == "off" then parts[#parts + 1] = "rp=off" end
 	end
 	return RPV.TAG_OPEN .. table.concat(parts, "; ") .. RPV.TAG_CLOSE
 end

@@ -1,7 +1,8 @@
--- RP Voice: hands your chat line to the RPVoice helper with a tag saying who speaks.
+-- RP Voice: hands your chat line to the helper with a tag saying who speaks.
 --
 -- Addons cannot reach BridgeControl (no network in the game). The helper on Windows
--- does that part. Its hotkey works like this, while you are typing in a chat box:
+-- does that part: WoW Helper (its docs/VOICE.md; before 0.4.2 helper\RPVoice.ahk, which
+-- still works the same way). Its hotkey works like this, while you are typing in a chat box:
 --   1. helper presses Ctrl+Shift+F12  -> this addon puts the tag in front and selects the line
 --   2. helper presses Ctrl+C          -> copies tag + line
 --   3. helper presses Ctrl+Shift+F11  -> this addon puts your line back as it was, selected
@@ -66,6 +67,8 @@ local function SpeakerInfo(editBox)
 		chat = chat,
 		name = (db.name and db.name ~= "") and db.name or UnitName("player"),
 		persona = db.persona,
+		-- (off with Language English: the helper translates the line, no voice; rp=off in the tag)
+		rp = db.enabled and "on" or "off",
 		style = db.style,
 		tone = db.tone,
 		native = db.native,
@@ -119,7 +122,8 @@ end
 
 local function Tag(editBox)
 	local db = CharDB()
-	if not db.enabled then
+	-- (off: nothing, unless Language English: the helper then only translates)
+	if not db.enabled and db.lang ~= "english" then
 		Warn("RP Voice off")
 		return
 	end
