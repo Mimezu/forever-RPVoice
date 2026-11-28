@@ -38,7 +38,7 @@ RPV.TONES = { "natural", "friendly", "gruff", "noble", "sly", "scholarly", "chee
 RPV.NATIVE = { "few", "none", "many" }       -- how many words in the race's own language
 RPV.LENGTHS = { "same", "shorter", "longer" }
 RPV.LANGS = { "same", "english" }            -- same: answer in the typed language; english: translate first
-RPV.TALKS = { "voice", "plain" }             -- what a talk (helper's Ctrl+Enter / pad Talk) becomes
+RPV.TALKS = { "voice", "normal" }            -- what a talk (helper's Ctrl+Enter / pad Talk) becomes
 RPV.RACE_LIST = { "Human", "Dwarf", "Night Elf", "Gnome", "Orc", "Forsaken", "Tauren", "Troll" }
 
 -- Chat types the player can switch on or off, in display order.
@@ -114,17 +114,47 @@ function RPV.BuildTag(info, short)
 			end
 		end
 	end
-	-- (kept in the short tag too: without it a long line would get the voice)
+	-- (kept in the short tag too: without them a long line would get the voice, or go elsewhere)
 	if info.rp == "off" then parts[#parts + 1] = "rp=off" end
+	if info.talk == "keep" then parts[#parts + 1] = "talk=keep" end
+	if info.to and info.to ~= "" then parts[#parts + 1] = "to=" .. RPV.Clean(info.to, 10) end
+	if info.send == "no" then parts[#parts + 1] = "send=no" end
 	return RPV.TAG_OPEN .. table.concat(parts, "; ") .. RPV.TAG_CLOSE
 end
 
 -- What a talk's line gets (Ctrl+Shift+F9 from the helper, after the transcript is pasted):
--- "voice" as Shift+Enter, "translate" (Plain with Language English), or nil: left as heard.
+-- "voice" as Shift+Enter, "translate" (Normal with Language English), or nil: left as heard.
 function RPV.TalkAction(talk, lang)
-	if talk ~= "plain" then return "voice" end
+	if talk ~= "normal" then return "voice" end
 	if lang == "english" then return "translate" end
 	return nil
+end
+
+-- The whole plan for a talk's line: { how = "voice"|"translate"|"keep", chat, to, send, warn }.
+-- db: talk, lang, enabled, channels, talkTo (a MimezuChat channel key, nil: the box's own);
+-- boxChat: the chat box's type; chat: MimezuChat (Get, Slash). to: typed before the line by the
+-- helper ("/p"), so the box switches as if you typed it; send "no": a channel you are not in.
+function RPV.TalkPlan(db, boxChat, chat)
+	local plan = { chat = boxChat or "SAY" }
+	local pick = db.talkTo and chat and chat.Get(db.talkTo)
+	if pick and pick.chat then
+		local slash = chat.Slash(db.talkTo)
+		if slash then
+			plan.chat, plan.to = pick.chat, slash
+		else
+			plan.send, plan.warn = "no", "Not in " .. pick.label
+		end
+	end
+	local how = RPV.TalkAction(db.talk, db.lang)
+	if how == "voice" then
+		if not db.enabled then
+			how = db.lang == "english" and "translate" or nil
+		elseif db.channels and db.channels[RPV.ChannelKey(plan.chat)] == false then
+			how = nil
+		end
+	end
+	plan.how = how or "keep"
+	return plan
 end
 
 -- Lines the helper should not touch: empty, or a slash command not yet parsed.

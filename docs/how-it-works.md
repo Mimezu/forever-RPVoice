@@ -21,8 +21,9 @@ You press Enter yourself, except for a talk with WoW Helper's Auto-send on.
 3. The helper presses Ctrl+Shift+F10: the addon opens the chat box, or selects its text.
 4. The transcript is pasted in. The helper presses Ctrl+Shift+F9 and the addon tags it as the Talk setting says:
    - Voice: as Shift+Enter (the voice, the channel switches, RP Voice on or off).
-   - Plain with Language English: tagged `rp=off`, translated only, whatever RP Voice and the channel switches say.
-   - Plain with Language Same: no tag; your words stay as heard.
+   - Normal with Language English: tagged `rp=off`, translated only, whatever RP Voice and the channel switches say.
+   - Normal with Language Same (or Voice with RP Voice off, or the channel switched off): `talk=keep`, your words stay as heard.
+   - Talk to (also a Gamepad Companion key or a Halo slice, MimezuChat.lua): `to=/p` (`/2` for Trade), and the helper types it before the line, so the chat box switches as if typed. Not in that channel: `send=no`, never sent for you.
 5. Auto-send on (WoW Helper, Voice): the helper presses Enter.
 
 WoW Helper, Voice, Toggle: press Ctrl+Enter (or Talk) once to start, once more to stop, not held. A talk not stopped ends after 60 s.

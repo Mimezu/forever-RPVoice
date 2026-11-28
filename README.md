@@ -14,7 +14,8 @@ Rewrites your chat line, typed or spoken, in your character's roleplay voice, us
 2. Or hold Ctrl+Enter, talk, release. On a pad: Gamepad Companion, Choose › Gamepad › Talk.
 3. Check the new line, then press Enter.
 
-- Talk: Voice or Plain (/rpv, Voice). Plain: your words as said; translated with English.
+- Talk: Voice or Normal (/rpv, Voice). Normal: your words as said; translated with English.
+- Talk to: Say, Party, Raid, Guild, General, Trade, Yell, Emote, Reply. Also on pad keys (Gamepad Companion, Chat) and Halo slices (Chat).
 - WoW Helper, Voice: Toggle (press, talk, press again), Auto-send (talk lines sent for you).
 - Typed lines are never sent for you.
 - `{a joke about gnomes}` or `insert joke here` lets the character write that part.

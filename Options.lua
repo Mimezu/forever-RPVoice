@@ -6,7 +6,7 @@ local RPV = RPVoiceTag
 local S = RPVoiceSkin
 local Core = RPVoiceCore
 
-local W, H = 660, 672
+local W, H = 660, 704
 local GOLD = { 1, 0.82, 0 }
 local NOTE = { 0.80, 0.77, 0.70 }
 local DIM = { 0.62, 0.60, 0.55 }
@@ -424,7 +424,9 @@ local function Describe()
 	local voice = Capitalize(db.style)
 	if db.tone ~= "natural" then voice = voice .. " · " .. Capitalize(db.tone) end
 	if db.lang == "english" then voice = voice .. " · English" end
-	if db.talk == "plain" then voice = voice .. " · Plain talk" end
+	if db.talk == "normal" then voice = voice .. " · Normal words" end
+	local to = db.talkTo and MimezuChat and MimezuChat.Get(db.talkTo)
+	if to then voice = voice .. " · Talk to " .. to.label end
 	return who, voice
 end
 
@@ -504,15 +506,25 @@ local function Build()
 	persona:SetPoint("TOPLEFT", LABEL_W + 6, -2); persona:SetPoint("RIGHT"); persona:SetHeight(80)
 
 	-- Voice -----------------------------------------------------------------
-	local voice = Card(content, "Voice", 0, top - 196, COL, 230)
+	local voice = Card(content, "Voice", 0, top - 196, COL, 262)
 	Segmented(Row(voice, "Rewrite"), RPV.STYLE_LIST, function() return DB().style end, function(v) DB().style = v end)
 	Stepper(Row(voice, "Tone"), RPV.TONES, Capitalize, function() return DB().tone end, function(v) DB().tone = v end)
 	Segmented(Row(voice, "Native words"), { "none", "few", "many" }, function() return DB().native end, function(v) DB().native = v end)
 	Segmented(Row(voice, "Length"), { "shorter", "same", "longer" }, function() return DB().length end, function(v) DB().length = v end)
 	Segmented(Row(voice, "Language"), RPV.LANGS, function() return DB().lang end, function(v) DB().lang = v end)
-	-- Talk (helper's Ctrl+Enter / pad Talk): Voice as typed lines, Plain the words as said (translated with English)
+	-- Talk (helper's Ctrl+Enter / pad Talk): Voice as typed lines, Normal the words as said
+	-- (translated with English). Talk to: where talks go; also picked from pad keys and Halo
+	-- slices (MimezuChat)
 	Segmented(Row(voice, "Talk"), RPV.TALKS, function() return DB().talk end, function(v) DB().talk = v end,
-		{ plain = "Your words, no voice" })
+		{ normal = "Your words, no voice" })
+	local toValues = { "box" }
+	for _, p in ipairs(MimezuChat and MimezuChat.PICKS or {}) do
+		if p.chat then toValues[#toValues + 1] = p.key end
+	end
+	Stepper(Row(voice, "Talk to"), toValues, function(v)
+		if v == "box" then return "Chat box" end
+		return MimezuChat.Get(v).label
+	end, function() return DB().talkTo or "box" end, function(v) DB().talkTo = (v ~= "box") and v or nil end)
 
 	-- Personal touches ------------------------------------------------------
 	local x2 = COL + 10
@@ -538,7 +550,7 @@ local function Build()
 	Stacked(touches, "Never say", "", "avoid", "mon, lass")
 
 	-- Channels --------------------------------------------------------------
-	local chans = Card(content, "Rewrite in", x2, top - 196, COL, 230)
+	local chans = Card(content, "Rewrite in", x2, top - 196, COL, 262)
 	local note = chans:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
 	note:SetPoint("TOPRIGHT", -PAD, -12)
 	note:SetTextColor(DIM[1], DIM[2], DIM[3])
@@ -554,7 +566,7 @@ local function Build()
 	end
 
 	-- Keys ------------------------------------------------------------------
-	local keys = Card(content, "Keys", 0, top - 436, CW, 64)
+	local keys = Card(content, "Keys", 0, top - 468, CW, 64)
 	local keyRow = Row(keys, nil)
 	local x = 0
 	for _, entry in ipairs(Keys.ACTIONS) do
@@ -597,6 +609,11 @@ local function Build()
 	frame:SetScript("OnHide", function()
 		PlaySound(SOUNDKIT.IG_CHARACTER_INFO_CLOSE)
 	end)
+end
+
+-- (a pick from a pad key or a Halo slice: the window shows it)
+function RPVoiceOptions_Refresh()
+	if frame and frame:IsShown() then Refresh() end
 end
 
 function RPVoiceOptions_Toggle()

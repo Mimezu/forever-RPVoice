@@ -49,7 +49,10 @@ local function CharDB()
 	db.native = OneOf(RPV.NATIVE, db.native)
 	db.length = OneOf(RPV.LENGTHS, db.length)
 	db.lang = OneOf(RPV.LANGS, db.lang)
+	if db.talk == "plain" then db.talk = "normal" end -- (0.5.0's name)
 	db.talk = OneOf(RPV.TALKS, db.talk)
+	-- db.talkTo: where talks go, a MimezuChat channel key; nil: the chat box's own
+	if db.talkTo and not (MimezuChat and MimezuChat.IsChannel(db.talkTo)) then db.talkTo = nil end
 	-- db.race: nil = the character's real race, otherwise a name from RPV.RACE_LIST
 	if db.race and OneOf(RPV.RACE_LIST, db.race) ~= db.race then db.race = nil end
 	db.channels = db.channels or {}
@@ -124,11 +127,11 @@ local function Untag(editBox)
 	editBox:HighlightText()
 end
 
--- plain: a talk's line translated only (rp=off), whatever RP Voice and the channel switches say.
-local function Tag(editBox, plain)
+-- plan: a talk's (RPV.TalkPlan), which has already weighed RP Voice and the channel switches.
+local function Tag(editBox, plan)
 	local db = CharDB()
 	-- (off: nothing, unless Language English: the helper then only translates)
-	if not plain and not db.enabled and db.lang ~= "english" then
+	if not plan and not db.enabled and db.lang ~= "english" then
 		Warn("RP Voice off")
 		return
 	end
@@ -142,9 +145,13 @@ local function Tag(editBox, plain)
 	end
 
 	local info = SpeakerInfo(editBox)
-	if plain then info.rp = "off" end
+	if plan then
+		info.chat, info.to, info.send = plan.chat, plan.to, plan.send
+		if plan.how == "translate" then info.rp = "off" end
+		if plan.how == "keep" then info.talk = "keep" end
+	end
 	local channel = RPV.ChannelKey(info.chat)
-	if not plain and db.channels[channel] == false then
+	if not plan and db.channels[channel] == false then
 		Warn("RP Voice off in " .. RPV.ChannelLabel(channel))
 		return
 	end
@@ -174,16 +181,12 @@ local function Tag(editBox, plain)
 	end)
 end
 
--- A talk's line (helper, after pasting the transcript): as the Talk setting says.
+-- A talk's line (helper, after pasting the transcript): as Talk and Talk to say. Always tagged,
+-- so the helper knows where it goes ("to=/g") even when the words stay as heard (talk=keep).
 local function TagTalk(editBox)
-	local db = CharDB()
-	local action = RPV.TalkAction(db.talk, db.lang)
-	if action == "voice" then
-		Tag(editBox)
-	elseif action == "translate" then
-		Tag(editBox, true)
-	end
-	-- (nil: no tag, the helper leaves the words as heard)
+	local plan = RPV.TalkPlan(CharDB(), editBox:GetAttribute("chatType"), MimezuChat)
+	if plan.warn then Warn(plan.warn) end
+	Tag(editBox, plan)
 end
 
 local function OnKeyDown(editBox, key)
@@ -281,6 +284,17 @@ loader:RegisterEvent("PLAYER_LOGIN")
 loader:SetScript("OnEvent", function()
 	CharDB()
 	HookAll()
+	-- Talk picks from pad keys and Halo slices (MimezuChat.Pick): kept here, per character
+	if MimezuChat then
+		MimezuChat.SetKeeper({
+			get = function() local db = CharDB(); return db.talkTo, db.talk end,
+			set = function(pick)
+				local db = CharDB()
+				if pick.talk then db.talk = pick.talk else db.talkTo = pick.key end
+				if RPVoiceOptions_Refresh then RPVoiceOptions_Refresh() end
+			end,
+		})
+	end
 	SetOverrideBinding(loader, true, "CTRL-SHIFT-" .. OPEN_KEY, "OPENCHAT")
 	if FCF_OpenTemporaryWindow then
 		hooksecurefunc("FCF_OpenTemporaryWindow", HookAll)
