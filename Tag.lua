@@ -118,7 +118,7 @@ function RPV.BuildTag(info, short)
 	if info.rp == "off" then parts[#parts + 1] = "rp=off" end
 	if info.talk == "keep" then parts[#parts + 1] = "talk=keep" end
 	if info.to and info.to ~= "" then parts[#parts + 1] = "to=" .. RPV.Clean(info.to, 10) end
-	if info.send == "no" then parts[#parts + 1] = "send=no" end
+	if info.send == "no" or info.send == "yes" then parts[#parts + 1] = "send=" .. info.send end
 	return RPV.TAG_OPEN .. table.concat(parts, "; ") .. RPV.TAG_CLOSE
 end
 
@@ -133,7 +133,8 @@ end
 -- The whole plan for a talk's line: { how = "voice"|"translate"|"keep", chat, to, send, warn }.
 -- db: talk, lang, enabled, channels, talkTo (a MimezuChat channel key, nil: the box's own);
 -- boxChat: the chat box's type; chat: MimezuChat (Get, Slash). to: typed before the line by the
--- helper ("/p"), so the box switches as if you typed it; send "no": a channel you are not in.
+-- helper ("/p"), so the box switches as if you typed it; send "no": a channel you are not in,
+-- "yes": db.autoSend (the helper presses Enter after the line is in).
 function RPV.TalkPlan(db, boxChat, chat)
 	local plan = { chat = boxChat or "SAY" }
 	local pick = db.talkTo and chat and chat.Get(db.talkTo)
@@ -154,6 +155,7 @@ function RPV.TalkPlan(db, boxChat, chat)
 		end
 	end
 	plan.how = how or "keep"
+	if db.autoSend and plan.send ~= "no" then plan.send = "yes" end
 	return plan
 end
 

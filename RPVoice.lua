@@ -53,6 +53,8 @@ local function CharDB()
 	db.talk = OneOf(RPV.TALKS, db.talk)
 	-- db.talkTo: where talks go, a MimezuChat channel key; nil: the chat box's own
 	if db.talkTo and not (MimezuChat and MimezuChat.IsChannel(db.talkTo)) then db.talkTo = nil end
+	-- db.autoSend: a talk's line is sent for you (send=yes in its tag); off by default
+	db.autoSend = db.autoSend == true
 	-- db.race: nil = the character's real race, otherwise a name from RPV.RACE_LIST
 	if db.race and OneOf(RPV.RACE_LIST, db.race) ~= db.race then db.race = nil end
 	db.channels = db.channels or {}

@@ -66,6 +66,14 @@ check("plan rp off", RPV.TalkPlan(db, "SAY", Chat).how, "keep")
 db.enabled, db.talkTo = true, "trade"
 plan = RPV.TalkPlan(db, "SAY", Chat)
 check("plan trade not joined", tostring(plan.to) .. " " .. plan.send .. " " .. plan.warn, "nil no Not in Trade")
+db.autoSend = true
+check("plan auto-send not joined", RPV.TalkPlan(db, "SAY", Chat).send, "no")
+db.talkTo = "guild"
+check("plan auto-send", RPV.TalkPlan(db, "SAY", Chat).send, "yes")
+db.autoSend = false
+check("plan no auto-send", tostring(RPV.TalkPlan(db, "SAY", Chat).send), "nil")
+check("tag auto-send", RPV.BuildTag({ race = "Orc", faction = "Horde", sex = "male", chat = "SAY", talk = "keep", send = "yes" }, true),
+	"[[RPV race=Orc; faction=Horde; sex=male; chat=SAY; talk=keep; send=yes]] ")
 check("tag talk fields", RPV.BuildTag({ race = "Orc", faction = "Horde", sex = "male", chat = "GUILD", talk = "keep", to = "/g", send = "no" }, true),
 	"[[RPV race=Orc; faction=Horde; sex=male; chat=GUILD; talk=keep; to=/g; send=no]] ")
 check("channel officer", RPV.ChannelKey("OFFICER"), "GUILD")
