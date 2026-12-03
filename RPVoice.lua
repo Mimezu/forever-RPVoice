@@ -10,7 +10,7 @@
 -- You still press Enter yourself.
 -- For speech, the helper first presses Ctrl+Shift+F10: the chat box opens (or its
 -- text is selected) and the transcript is pasted in. Step 1 is then Ctrl+Shift+F9: tagged as
--- the Talk setting says (Voice: as Shift+Enter; Plain: rp=off to translate with Language
+-- the Talk setting says (Voice: as Shift+Enter; Normal: rp=off to translate with Language
 -- English, else no tag and the words stay as heard).
 
 local RPV = RPVoiceTag

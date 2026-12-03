@@ -593,7 +593,7 @@ local function Build()
 	preview:SetPoint("RIGHT", frame, "RIGHT", -230, 0)
 	preview:SetJustifyH("LEFT")
 	preview:SetTextColor(DIM[1], DIM[2], DIM[3])
-	preview:SetText("Per character · Needs the RPVoice helper")
+	preview:SetText("Per character · Needs WoW Helper")
 	preview:SetWordWrap(true)
 
 	local close = Button(frame, CLOSE or "Close", 90, function() frame:Hide() end)

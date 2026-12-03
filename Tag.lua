@@ -1,6 +1,6 @@
 -- RPVoice tag building. Pure Lua (no WoW API) so tests can load it with lua5.1.
 --
--- The helper (helper\RPVoice.ahk) copies the chat line with this tag in front,
+-- The helper (WoW Helper; before 0.4.2 helper\RPVoice.ahk) copies the chat line with this tag in front,
 -- so it knows who is speaking. Format, all on one line:
 --   [[RPV race=Orc; faction=Horde; sex=male; chat=SAY; name=Grom; persona=...; style=medium]] text
 -- Values never contain ; [ ] = | or line breaks.
