@@ -85,6 +85,8 @@ local function Build()
 		GameTooltip:Show()
 	end)
 	button:SetScript("OnLeave", function() GameTooltip:Hide() end)
+	-- (back on the rim when the minimap changes size after login)
+	if Minimap.HookScript then Minimap:HookScript("OnSizeChanged", Place) end
 end
 
 function M.Refresh()
