@@ -44,6 +44,10 @@ WowHelper.exe --voice-test "[[RPV race=Dwarf; faction=Alliance; sex=male; chat=S
 WowHelper.exe --voice-stt talk.wav
 ```
 
+## Changes
+
+- 0.7.1: open key bound after a /reload in combat; pad UI Settings > Open fix; minimap icon follows a resized minimap.
+
 ## More
 
 [How it works](docs/how-it-works.md)
