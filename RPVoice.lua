@@ -282,8 +282,23 @@ RPVoiceCore = {
 }
 
 local loader = CreateFrame("Frame")
+
+-- Override bindings are refused in combat (a /reload mid-fight): then bound when it ends.
+local function BindOpenKey()
+	if InCombatLockdown() then
+		loader:RegisterEvent("PLAYER_REGEN_ENABLED")
+		return
+	end
+	loader:UnregisterEvent("PLAYER_REGEN_ENABLED")
+	SetOverrideBinding(loader, true, "CTRL-SHIFT-" .. OPEN_KEY, "OPENCHAT")
+end
+
 loader:RegisterEvent("PLAYER_LOGIN")
-loader:SetScript("OnEvent", function()
+loader:SetScript("OnEvent", function(_, event)
+	if event == "PLAYER_REGEN_ENABLED" then
+		BindOpenKey()
+		return
+	end
 	CharDB()
 	HookAll()
 	-- Talk picks from pad keys and Halo slices (MimezuChat.Pick): kept here, per character
@@ -297,7 +312,7 @@ loader:SetScript("OnEvent", function()
 			end,
 		})
 	end
-	SetOverrideBinding(loader, true, "CTRL-SHIFT-" .. OPEN_KEY, "OPENCHAT")
+	BindOpenKey()
 	if FCF_OpenTemporaryWindow then
 		hooksecurefunc("FCF_OpenTemporaryWindow", HookAll)
 	end
