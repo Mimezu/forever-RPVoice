@@ -625,6 +625,12 @@ function RPVoiceOptions_Toggle()
 	frame:SetShown(not frame:IsShown())
 end
 
+local function GamepadUI()
+	if InputUtil and InputUtil.IsGamepadUIEnabled and InputUtil.IsGamepadUIEnabled() then return true end
+	return C_InputInterfaceStyle and C_InputInterfaceStyle.GetCurrentStyle and Enum and Enum.InputDeviceInterfaceType
+		and C_InputInterfaceStyle.GetCurrentStyle() == Enum.InputDeviceInterfaceType.Gamepad or false
+end
+
 -- Entry in the game's AddOns settings list: a short page with a button to the window.
 local function RegisterInSettings()
 	if not (Settings and Settings.RegisterCanvasLayoutCategory and Settings.RegisterAddOnCategory) then return end
@@ -637,7 +643,10 @@ local function RegisterInSettings()
 	open:SetPoint("TOPLEFT", heading, "BOTTOMLEFT", 0, -14)
 	open:SetText("Open")
 	open:SetScript("OnClick", function()
-		if SettingsPanel and SettingsPanel:IsShown() then HideUIPanel(SettingsPanel) end
+		-- Closing Blizzard's panel from addon code runs the gamepad window manager with
+		-- addon taint (pad buttons dead until /reload), so with the pad UI Settings stays
+		-- open behind; this window sits above it.
+		if SettingsPanel and SettingsPanel:IsShown() and not GamepadUI() then HideUIPanel(SettingsPanel) end
 		if not frame then Build() end
 		frame:Show()
 	end)
