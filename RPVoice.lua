@@ -211,10 +211,18 @@ end
 
 local hooked = {}
 
+local function OnStripChange()
+	if RPVoiceCore and RPVoiceCore.StripChanged then RPVoiceCore.StripChanged() end
+end
+
 local function HookEditBox(editBox)
 	if editBox and not hooked[editBox] then
 		hooked[editBox] = true
 		editBox:HookScript("OnKeyDown", OnKeyDown)
+		editBox:HookScript("OnShow", OnStripChange)
+		editBox:HookScript("OnHide", OnStripChange)
+		if editBox:HasScript("OnEditFocusGained") then editBox:HookScript("OnEditFocusGained", OnStripChange) end
+		if editBox:HasScript("OnEditFocusLost") then editBox:HookScript("OnEditFocusLost", OnStripChange) end
 	end
 end
 
@@ -314,6 +322,7 @@ RPVoiceCore = {
 			autoSend = db.autoSend == true,
 			rpOn = db.enabled ~= false,
 			dirty = stripDirty,
+			chatOpen = (ChatEdit_GetActiveWindow and ChatEdit_GetActiveWindow() ~= nil) or false,
 		}
 	end,
 }
