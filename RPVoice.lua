@@ -248,17 +248,21 @@ SlashCmdList.RPVOICE = function(msg)
 	cmd = (cmd or ""):lower()
 	if cmd == "on" or cmd == "off" then
 		db.enabled = (cmd == "on")
+		if RPVoiceCore.StripChanged then RPVoiceCore.StripChanged() end
 		Print(db.enabled and "On" or "Off")
 	elseif cmd == "name" then
 		db.name = (rest:lower() ~= "clear") and RPV.Clean(rest, 40) or nil
+		if RPVoiceCore.MarkDirty then RPVoiceCore.MarkDirty() end
 		Print("Name: " .. (db.name or UnitName("player")))
 	elseif cmd == "persona" then
 		db.persona = (rest:lower() ~= "clear" and rest ~= "") and RPV.Clean(rest, 200) or nil
+		if RPVoiceCore.MarkDirty then RPVoiceCore.MarkDirty() end
 		Print(db.persona and ("Persona: " .. db.persona) or "No persona")
 	elseif cmd == "style" then
 		local style = rest:lower()
 		if RPV.STYLES[style] then
 			db.style = style
+			if RPVoiceCore.MarkDirty then RPVoiceCore.MarkDirty() end
 			Print("Style: " .. style)
 		else
 			Print("Style: light, medium or strong")
@@ -274,11 +278,44 @@ SlashCmdList.RPVOICE = function(msg)
 	end
 end
 
--- Shared with Options.lua
+local TO_IDS = {
+	say = 1, party = 2, raid = 3, guild = 4, general = 5,
+	trade = 6, yell = 7, emote = 8, reply = 9,
+}
+local stripDirty = false
+
+-- Shared with Options.lua and HelperLink.lua
 RPVoiceCore = {
 	CharDB = CharDB,
 	SpeakerInfo = SpeakerInfo,
 	Print = Print,
+	StripChanged = function()
+		if RPVoiceCore.onStripChange then RPVoiceCore.onStripChange() end
+	end,
+	MarkDirty = function()
+		stripDirty = true
+		if RPVoiceCore.onStripChange then RPVoiceCore.onStripChange() end
+	end,
+	VoiceStripState = function()
+		local db = CharDB()
+		local to = TO_IDS[db.talkTo or ""] or 0
+		local chan = 1
+		if (to == 5 or to == 6) and MimezuChat then
+			local pick = MimezuChat.Get(db.talkTo)
+			chan = pick and pick.channel and MimezuChat.ChannelNumber(pick.channel) or 0
+			if chan > 15 then chan = 15 end
+		elseif to == 0 then
+			chan = 0
+		end
+		return {
+			to = to,
+			chan = chan,
+			normal = db.talk == "normal",
+			autoSend = db.autoSend == true,
+			rpOn = db.enabled ~= false,
+			dirty = stripDirty,
+		}
+	end,
 }
 
 local loader = CreateFrame("Frame")
@@ -308,6 +345,7 @@ loader:SetScript("OnEvent", function(_, event)
 			set = function(pick)
 				local db = CharDB()
 				if pick.talk then db.talk = pick.talk else db.talkTo = pick.key end
+				if RPVoiceCore.StripChanged then RPVoiceCore.StripChanged() end
 				if RPVoiceOptions_Refresh then RPVoiceOptions_Refresh() end
 			end,
 		})

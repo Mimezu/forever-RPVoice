@@ -467,7 +467,7 @@ local function Build()
 		who:SetText(w)
 		voiceLine:SetText(v .. "   |cff9a9488Shift+Enter · hold Ctrl+Enter|r")
 	end)
-	local enabled = Check(content, "Enabled", function() return DB().enabled end, function(v) DB().enabled = v end)
+	local enabled = Check(content, "Enabled", function() return DB().enabled end, function(v) DB().enabled = v; Core.StripChanged() end)
 	enabled:SetPoint("TOPRIGHT", -enabled.label:GetStringWidth() - 6, -2)
 	local rule = Line(content, 0.45)
 	rule:SetPoint("TOPLEFT", 0, -40); rule:SetPoint("TOPRIGHT", 0, -40); rule:SetHeight(1)
@@ -481,7 +481,7 @@ local function Build()
 		max = 40,
 		hint = function() return UnitName("player") end,
 		get = function() return DB().name end,
-		set = function(v) DB().name = v end,
+		set = function(v) DB().name = v; Core.MarkDirty() end,
 	})
 	nameBox:SetPoint("TOPLEFT", LABEL_W + 6, -2); nameBox:SetPoint("RIGHT"); nameBox:SetHeight(22)
 
@@ -494,7 +494,7 @@ local function Build()
 			return RPV.RaceName(file, loc) .. " (own)"
 		end
 		return v
-	end, function() return DB().race or "auto" end, function(v) DB().race = (v ~= "auto") and v or nil end)
+	end, function() return DB().race or "auto" end, function(v) DB().race = (v ~= "auto") and v or nil; Core.MarkDirty() end)
 
 	local personaRow = Row(char, "Persona", 82)
 	personaRow.label:SetPoint("TOPLEFT", 0, -6)
@@ -502,21 +502,21 @@ local function Build()
 		multi = true, max = 200, counter = true,
 		hint = function() return "Gruff old veteran" end,
 		get = function() return DB().persona end,
-		set = function(v) DB().persona = v end,
+		set = function(v) DB().persona = v; Core.MarkDirty() end,
 	})
 	persona:SetPoint("TOPLEFT", LABEL_W + 6, -2); persona:SetPoint("RIGHT"); persona:SetHeight(80)
 
 	-- Voice -----------------------------------------------------------------
 	local voice = Card(content, "Voice", 0, top - 196, COL, 294)
-	Segmented(Row(voice, "Rewrite"), RPV.STYLE_LIST, function() return DB().style end, function(v) DB().style = v end)
-	Stepper(Row(voice, "Tone"), RPV.TONES, Capitalize, function() return DB().tone end, function(v) DB().tone = v end)
-	Segmented(Row(voice, "Native words"), { "none", "few", "many" }, function() return DB().native end, function(v) DB().native = v end)
-	Segmented(Row(voice, "Length"), { "shorter", "same", "longer" }, function() return DB().length end, function(v) DB().length = v end)
-	Segmented(Row(voice, "Language"), RPV.LANGS, function() return DB().lang end, function(v) DB().lang = v end)
+	Segmented(Row(voice, "Rewrite"), RPV.STYLE_LIST, function() return DB().style end, function(v) DB().style = v; Core.MarkDirty() end)
+	Stepper(Row(voice, "Tone"), RPV.TONES, Capitalize, function() return DB().tone end, function(v) DB().tone = v; Core.MarkDirty() end)
+	Segmented(Row(voice, "Native words"), { "none", "few", "many" }, function() return DB().native end, function(v) DB().native = v; Core.MarkDirty() end)
+	Segmented(Row(voice, "Length"), { "shorter", "same", "longer" }, function() return DB().length end, function(v) DB().length = v; Core.MarkDirty() end)
+	Segmented(Row(voice, "Language"), RPV.LANGS, function() return DB().lang end, function(v) DB().lang = v; Core.MarkDirty() end)
 	-- Talk (helper's Ctrl+Enter / pad Talk): Voice as typed lines, Normal the words as said
 	-- (translated with English). Talk to: where talks go; also picked from pad keys and Halo
 	-- slices (MimezuChat)
-	Segmented(Row(voice, "Talk"), RPV.TALKS, function() return DB().talk end, function(v) DB().talk = v end,
+	Segmented(Row(voice, "Talk"), RPV.TALKS, function() return DB().talk end, function(v) DB().talk = v; Core.StripChanged() end,
 		{ normal = "Your words, no voice" })
 	local toValues = { "box" }
 	for _, p in ipairs(MimezuChat and MimezuChat.PICKS or {}) do
@@ -525,9 +525,9 @@ local function Build()
 	Stepper(Row(voice, "Talk to"), toValues, function(v)
 		if v == "box" then return "Chat box" end
 		return MimezuChat.Get(v).label
-	end, function() return DB().talkTo or "box" end, function(v) DB().talkTo = (v ~= "box") and v or nil end)
+	end, function() return DB().talkTo or "box" end, function(v) DB().talkTo = (v ~= "box") and v or nil; Core.StripChanged() end)
 	-- Auto-send: the helper presses Enter once a talk's line is in (not Shift+Enter)
-	Check(Row(voice, nil), "Auto-send", function() return DB().autoSend end, function(v) DB().autoSend = v end)
+	Check(Row(voice, nil), "Auto-send", function() return DB().autoSend end, function(v) DB().autoSend = v; Core.StripChanged() end)
 		:SetPoint("LEFT", LABEL_W + 2, 0)
 
 	-- Personal touches ------------------------------------------------------
@@ -542,7 +542,7 @@ local function Build()
 			max = 150,
 			hint = function() return hint end,
 			get = function() return DB()[key] end,
-			set = function(v) DB()[key] = v end,
+			set = function(v) DB()[key] = v; Core.MarkDirty() end,
 		})
 		box:SetPoint("TOPLEFT", 0, -20); box:SetPoint("RIGHT"); box:SetHeight(22)
 		local n = row:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
@@ -563,7 +563,7 @@ local function Build()
 	for i, ch in ipairs(RPV.CHANNELS) do
 		local cb = Check(chans, ch.label,
 			function() return DB().channels[ch.key] ~= false end,
-			function(v) DB().channels[ch.key] = v end)
+			function(v) DB().channels[ch.key] = v; Core.MarkDirty() end)
 		local col = (i - 1) % 2
 		local line = math.floor((i - 1) / 2)
 		cb:SetPoint("TOPLEFT", PAD - 4 + col * colW, -32 - line * 28)
