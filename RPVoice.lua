@@ -40,9 +40,18 @@ local function OneOf(list, value)
 	return list[1]
 end
 
+local ownerChecked = false
 local function CharDB()
 	RPVoiceCharDB = RPVoiceCharDB or {}
 	local db = RPVoiceCharDB
+	-- owner stamp: a save copied from another character speaks as this one, not as them
+	if not ownerChecked then
+		local ok, guid = pcall(UnitGUID, "player")
+		if ok and guid ~= nil and not (issecretvalue and issecretvalue(guid)) and type(guid) == "string" then
+			ownerChecked = true
+			RPV.OwnCharDB(db, guid)
+		end
+	end
 	if db.enabled == nil then db.enabled = true end
 	db.style = RPV.STYLES[db.style or ""] and db.style or "medium"
 	db.tone = OneOf(RPV.TONES, db.tone)

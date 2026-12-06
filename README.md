@@ -43,12 +43,14 @@ Settings are saved per character, in `WTF\Account\<account>\<realm>\<character>\
 lua5.1 tests\test_tag.lua
 lua5.1 tests\test_keys.lua
 lua5.1 tests\test_clean.lua
+lua5.1 tests\test_owner.lua
 WowHelper.exe --voice-test "[[RPV race=Dwarf; faction=Alliance; sex=male; chat=SAY]] good morning"
 WowHelper.exe --voice-stt talk.wav
 ```
 
 ## Changes
 
+- 0.8.1: the per-character save carries its owner; a save copied from another character drops their name, persona and race.
 - 0.8.0: Clean Forever look for the /rpv window (BindCards' smooth warm theme), picked in Keys and look.
 - 0.7.1: open key bound after a /reload in combat; pad UI Settings > Open fix; minimap icon follows a resized minimap.
 

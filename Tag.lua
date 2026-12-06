@@ -180,5 +180,20 @@ function RPV.StripTag(text)
 	return text:sub(closeAt + #RPV.TAG_CLOSE)
 end
 
+-- Owner stamp (0.8.1): the per-character save keeps its character's GUID (db.owner). A save
+-- stamped with another GUID was copied from another character: its identity (name,
+-- persona, race) goes, so this character's own defaults apply. Returns true when cleared.
+RPV.IDENTITY = { "name", "persona", "race" }
+function RPV.OwnCharDB(db, guid)
+	if type(db) ~= "table" or type(guid) ~= "string" or guid == "" then return false end
+	if db.owner == guid then return false end
+	local copied = db.owner ~= nil
+	if copied then
+		for _, key in ipairs(RPV.IDENTITY) do db[key] = nil end
+	end
+	db.owner = guid
+	return copied
+end
+
 RPVoiceTag = RPV
 return RPV
