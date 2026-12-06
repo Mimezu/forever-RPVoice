@@ -22,7 +22,8 @@ Rewrites your chat line, typed or spoken, in your character's roleplay voice, us
 - `{a joke about gnomes}` or `insert joke here` lets the character write that part.
 - Language: English translates any line first (/rpv, Voice). Off + English: translation only.
 - Leave Ctrl+Shift+F9, F10, F11 and F12 unbound in WoW.
-- Window key and minimap icon: /rpv, Keys.
+- Window key and minimap icon: /rpv, Keys and look.
+- Look: Legacy or Clean Forever (/rpv, Keys and look). New art needs a game restart, not /reload.
 - `helper\RPVoice.ahk` is the old AutoHotkey helper: WoW Helper replaces it. Run one, not both.
 
 | Command | |
@@ -34,20 +35,23 @@ Rewrites your chat line, typed or spoken, in your character's roleplay voice, us
 
 ## Data
 
-Settings are saved per character, in `WTF\Account\<account>\<realm>\<character>\SavedVariables\RPVoice.lua`; the minimap icon account-wide.
+Settings are saved per character, in `WTF\Account\<account>\<realm>\<character>\SavedVariables\RPVoice.lua`; the minimap icon and the look account-wide.
 
 ## Test
 
 ```
 lua5.1 tests\test_tag.lua
+lua5.1 tests\test_keys.lua
+lua5.1 tests\test_clean.lua
 WowHelper.exe --voice-test "[[RPV race=Dwarf; faction=Alliance; sex=male; chat=SAY]] good morning"
 WowHelper.exe --voice-stt talk.wav
 ```
 
 ## Changes
 
+- 0.8.0: Clean Forever look for the /rpv window (BindCards' smooth warm theme), picked in Keys and look.
 - 0.7.1: open key bound after a /reload in combat; pad UI Settings > Open fix; minimap icon follows a resized minimap.
 
 ## More
 
-[How it works](docs/how-it-works.md)
+[How it works](docs/how-it-works.md) · [Clean Forever](docs/CLEAN-SKIN.md)

@@ -1,12 +1,14 @@
 -- RP Voice settings window. Opens with /rpv.
 -- Look follows the suite's Legacy windows (ForeverNames layout B): leather, bronze cards,
--- gold accents, segmented choices and steppers instead of dropdowns.
+-- gold accents, segmented choices and steppers instead of dropdowns. Look: Clean Forever
+-- (CleanSkin.lua) paints the same widgets smooth and warm while it is chosen.
 
 local RPV = RPVoiceTag
 local S = RPVoiceSkin
+local Clean = S.Clean
 local Core = RPVoiceCore
 
-local W, H = 660, 736
+local W, H = 660, 768
 local GOLD = { 1, 0.82, 0 }
 local NOTE = { 0.80, 0.77, 0.70 }
 local DIM = { 0.62, 0.60, 0.55 }
@@ -50,6 +52,11 @@ local function Line(parent, alpha)
 	return t
 end
 
+-- A rule between parts of the window: bronze, or the Clean line colour.
+local function Rule(parent, alpha)
+	return Clean:Line(Line(parent, alpha), "line", { BRONZE[1], BRONZE[2], BRONZE[3], alpha })
+end
+
 -- A section card: soft leather wash, thin bronze edges, gold title.
 local function Card(parent, title, x, y, w, h)
 	local card = CreateFrame("Frame", nil, parent)
@@ -65,6 +72,8 @@ local function Card(parent, title, x, y, w, h)
 	local heading = card:CreateFontString(nil, "ARTWORK", "GameFontNormal")
 	heading:SetPoint("TOPLEFT", PAD, -11)
 	heading:SetText(title)
+	Clean:Text(heading, "title")
+	Clean:Add(card, "card", { textures = { fill, top, bottom, left, right } })
 	card.nextY = -34
 	return card
 end
@@ -83,7 +92,7 @@ local function Row(card, label, height)
 		text:SetWidth(LABEL_W)
 		text:SetJustifyH("LEFT")
 		text:SetText(label)
-		row.label = text
+		row.label = Clean:Text(text, "muted")
 	end
 	return row
 end
@@ -92,6 +101,13 @@ end
 local function Input(parent, opts)
 	local box = CreateFrame("EditBox", nil, parent, "BackdropTemplate")
 	box:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 1 })
+	-- Legacy: a dark inset with a bronze edge, gold while typing (Clean paints its own).
+	local function Backdrop()
+		if Clean:On() then return end
+		box:SetBackdropColor(0, 0, 0, 0.38)
+		local c = box:HasFocus() and GOLD or BRONZE
+		box:SetBackdropBorderColor(c[1], c[2], c[3], box:HasFocus() and 0.8 or 0.55)
+	end
 	box:SetBackdropColor(0, 0, 0, 0.38)
 	box:SetBackdropBorderColor(BRONZE[1], BRONZE[2], BRONZE[3], 0.55)
 	box:SetFontObject(opts.multi and "GameFontHighlightSmall" or "GameFontHighlight")
@@ -109,11 +125,13 @@ local function Input(parent, opts)
 	if not opts.multi then hint:SetPoint("BOTTOM", 0, 0) end
 	hint:SetJustifyH("LEFT")
 	hint:SetJustifyV(opts.multi and "TOP" or "MIDDLE")
+	Clean:Text(hint, "faint")
 
 	local counter
 	if opts.counter then
 		counter = box:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
 		counter:SetPoint("BOTTOMRIGHT", -6, 5)
+		Clean:Text(counter, "faint")
 	end
 
 	local function UpdateHint()
@@ -126,11 +144,11 @@ local function Input(parent, opts)
 	box:SetScript("OnEscapePressed", box.ClearFocus)
 	box:SetScript("OnEnterPressed", box.ClearFocus)
 	box:SetScript("OnEditFocusGained", function()
-		box:SetBackdropBorderColor(GOLD[1], GOLD[2], GOLD[3], 0.8)
+		Backdrop()
 		UpdateHint()
 	end)
 	box:SetScript("OnEditFocusLost", function()
-		box:SetBackdropBorderColor(BRONZE[1], BRONZE[2], BRONZE[3], 0.55)
+		Backdrop()
 		-- tidy what was typed (no line breaks or tag characters)
 		local clean = RPV.Clean(box:GetText(), opts.max or 60)
 		if clean ~= box:GetText() then box:SetText(clean) end
@@ -145,6 +163,7 @@ local function Input(parent, opts)
 		UpdateHint()
 	end)
 	box:SetScript("OnMouseDown", function() box:SetFocus() end)
+	Clean:Add(box, "edit", { backdrop = Backdrop })
 
 	OnRefresh(function()
 		if not box:HasFocus() then
@@ -173,20 +192,24 @@ local function Cell(parent, w, h)
 	b.text:SetPoint("CENTER")
 	b:HookScript("OnMouseDown", function() b.art:Tint({ 0.7, 0.7, 0.7, 1 }) end)
 	b:HookScript("OnMouseUp", function() b.art:Tint({ 1, 1, 1, 1 }) end)
+	Clean:Add(b, "cell", { plates = { b.art }, textures = { hover } })
+	Clean:Watch(b, b.wash)
 	return b
 end
 
 -- Segmented choice: [Light|Medium|Strong]. Selected cell is gold with a warm wash.
-local function Segmented(row, values, get, set, tips)
-	local width = row:GetWidth() > 0 and row:GetWidth() or 260
+-- opts: labels (value -> shown text), width (else to the row's right edge).
+local function Segmented(row, values, get, set, tips, opts)
+	opts = opts or {}
 	local holder = CreateFrame("Frame", nil, row)
 	holder:SetPoint("TOPLEFT", LABEL_W + 6, -2)
-	holder:SetPoint("RIGHT", row, "RIGHT", 0, 0)
+	if opts.width then holder:SetWidth(opts.width) else holder:SetPoint("RIGHT", row, "RIGHT", 0, 0) end
 	holder:SetHeight(22)
+	Clean:Add(holder, "group")
 	local cells = {}
 	for i, value in ipairs(values) do
 		local c = Cell(holder, 10, 22)
-		c.text:SetText(Capitalize(value))
+		c.text:SetText(opts.labels and opts.labels[value] or Capitalize(value))
 		c:SetScript("OnClick", function()
 			set(value)
 			PlaySound(SOUNDKIT.U_CHAT_SCROLL_BUTTON or 1115)
@@ -205,14 +228,15 @@ local function Segmented(row, values, get, set, tips)
 			c:SetSize(cw + (i < #cells and 1 or 0), 22)
 		end
 	end
-	holder:SetScript("OnSizeChanged", Layout)
+	holder:HookScript("OnSizeChanged", Layout)
 	Layout()
 	OnRefresh(function()
 		local current = get()
 		for i, c in ipairs(cells) do
 			local on = values[i] == current
 			c.wash:SetShown(on)
-			c.text:SetTextColor(on and GOLD[1] or 0.82, on and GOLD[2] or 0.82, on and GOLD[3] or 0.82)
+			local ink = Clean:Ink(on and "goldInk" or "text") or (on and GOLD or { 0.82, 0.82, 0.82 })
+			c.text:SetTextColor(ink[1], ink[2], ink[3])
 		end
 	end)
 	return holder
@@ -234,6 +258,8 @@ local function Stepper(row, values, labelOf, get, set)
 	mid:SetPoint("LEFT", prev, "RIGHT", -1, 0)
 	mid:SetPoint("RIGHT", nextB, "LEFT", 1, 0)
 	mid.text:SetFontObject("GameFontHighlight")
+	Clean:Add(holder, "group")
+	for _, cell in ipairs({ prev, nextB, mid }) do Clean:Text(cell.text, "text") end
 
 	local function IndexOf(v)
 		for i, x in ipairs(values) do if x == v then return i end end
@@ -270,16 +296,18 @@ local function Check(parent, label, get, set)
 		Refresh()
 	end)
 	OnRefresh(function() cb:SetChecked(get()) end)
-	cb.label = text
+	cb.label = Clean:Text(text, "text")
+	Clean:Add(cb, "check", { inset = { 4, 4, 4, 4 } })
 	return cb
 end
 
-local function Button(parent, label, w, onClick)
+local function Button(parent, label, w, onClick, kind)
 	local b = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
 	b:SetSize(w, 24)
 	b:SetText(label)
 	S.Button(b)
 	b:SetScript("OnClick", onClick)
+	Clean:Add(b, "button", { plates = { b.legacyArt }, textures = { b.legacyHover }, kind = kind })
 	return b
 end
 
@@ -288,12 +316,16 @@ end
 local Keys = RPVoiceKeys
 local listening
 
-local function Keycap(parent)
+-- skin: the window's keycaps take the Clean look (the game's Settings page keeps Legacy).
+local function Keycap(parent, skin)
 	local cap = CreateFrame("Button", nil, parent, "BackdropTemplate")
 	cap:SetHeight(24)
 	cap:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 1 })
-	cap:SetBackdropColor(0, 0, 0, 0.38)
-	cap:SetBackdropBorderColor(BRONZE[1], BRONZE[2], BRONZE[3], 0.7)
+	local function Backdrop()
+		cap:SetBackdropColor(0, 0, 0, 0.38)
+		cap:SetBackdropBorderColor(BRONZE[1], BRONZE[2], BRONZE[3], 0.7)
+	end
+	Backdrop()
 	local front = cap:CreateTexture(nil, "BORDER", nil, 1)
 	front:SetPoint("BOTTOMLEFT"); front:SetPoint("BOTTOMRIGHT"); front:SetHeight(2)
 	front:SetColorTexture(BRONZE[1], BRONZE[2], BRONZE[3], 0.8)
@@ -302,23 +334,31 @@ local function Keycap(parent)
 	hover:SetColorTexture(1, 0.72, 0.2, 0.12)
 	cap.text = cap:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
 	cap.text:SetPoint("CENTER", 0, 1)
-	function cap:SetKey(text, color)
+	-- look: "lit" (a bound key), "dim" (none), "listen" (waiting for a key).
+	function cap:SetKey(text, color, look)
 		self.text:SetText(text)
-		color = color or GOLD
+		self.look = look or "lit"
+		color = skin and Clean:Ink(self.look == "lit" and "capInk" or self.look == "listen" and "goldInk" or "muted")
+			or color or GOLD
 		self.text:SetTextColor(color[1], color[2], color[3])
 		self:SetWidth(math.max(64, self.text:GetStringWidth() + 20))
+		if skin then Clean:Paint(self) end
+	end
+	if skin then
+		Clean:Add(cap, "keycap", { textures = { front, hover }, backdrop = Backdrop, look = function() return cap.look end })
 	end
 	return cap
 end
 
-local function KeySetter(parent, action)
+local function KeySetter(parent, action, skin)
 	local s = CreateFrame("Frame", nil, parent)
 	s:SetSize(260, 24)
-	s.cap = Keycap(s)
+	s.cap = Keycap(s, skin)
 	s.cap:SetPoint("LEFT")
 	s.status = s:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
 	s.status:SetPoint("LEFT", s.cap, "RIGHT", 8, 0)
 	s.status:SetTextColor(DIM[1], DIM[2], DIM[3])
+	if skin then Clean:Text(s.status, "faint") end
 	s.cap:RegisterForClicks("LeftButtonUp", "RightButtonUp")
 	Tooltip(s.cap, "Set key", "Right-click clears")
 
@@ -329,11 +369,11 @@ local function KeySetter(parent, action)
 
 	function s:Refresh()
 		if self.listening then
-			self.cap:SetKey("Press a key", NOTE)
+			self.cap:SetKey("Press a key", NOTE, "listen")
 			self.status:SetText("Esc cancels")
 		else
 			local key = Keys.Bound(action)
-			if key then self.cap:SetKey(key) else self.cap:SetKey("Not set", DIM) end
+			if key then self.cap:SetKey(key, nil, "lit") else self.cap:SetKey("Not set", DIM, "dim") end
 		end
 	end
 
@@ -459,9 +499,11 @@ local function Build()
 	local who = content:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
 	who:SetPoint("TOPLEFT", 2, -4)
 	who:SetJustifyH("LEFT")
+	Clean:Text(who, "text")
 	local voiceLine = content:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
 	voiceLine:SetPoint("TOPLEFT", who, "BOTTOMLEFT", 0, -3)
 	voiceLine:SetTextColor(NOTE[1], NOTE[2], NOTE[3])
+	Clean:Text(voiceLine, "muted")
 	OnRefresh(function()
 		local w, v = Describe()
 		who:SetText(w)
@@ -469,7 +511,7 @@ local function Build()
 	end)
 	local enabled = Check(content, "Enabled", function() return DB().enabled end, function(v) DB().enabled = v; Core.StripChanged() end)
 	enabled:SetPoint("TOPRIGHT", -enabled.label:GetStringWidth() - 6, -2)
-	local rule = Line(content, 0.45)
+	local rule = Rule(content, 0.45)
 	rule:SetPoint("TOPLEFT", 0, -40); rule:SetPoint("TOPRIGHT", 0, -40); rule:SetHeight(1)
 
 	local top = -50
@@ -538,6 +580,7 @@ local function Build()
 		local l = row:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
 		l:SetPoint("TOPLEFT", 0, -2)
 		l:SetText(label)
+		Clean:Text(l, "muted")
 		local box = Input(row, {
 			max = 150,
 			hint = function() return hint end,
@@ -549,6 +592,7 @@ local function Build()
 		n:SetPoint("TOPLEFT", box, "BOTTOMLEFT", 1, -4)
 		n:SetTextColor(NOTE[1], NOTE[2], NOTE[3])
 		n:SetText(note)
+		Clean:Text(n, "muted")
 	end
 	Stacked(touches, "Favourite expressions", "Used now and then", "phrases", "By my beard!, Light preserve us")
 	Stacked(touches, "Never say", "", "avoid", "mon, lass")
@@ -559,6 +603,7 @@ local function Build()
 	note:SetPoint("TOPRIGHT", -PAD, -12)
 	note:SetTextColor(DIM[1], DIM[2], DIM[3])
 	note:SetText("Off: left as typed")
+	Clean:Text(note, "faint")
 	local colW = math.floor((COL - 2 * PAD) / 2)
 	for i, ch in ipairs(RPV.CHANNELS) do
 		local cb = Check(chans, ch.label,
@@ -570,14 +615,15 @@ local function Build()
 	end
 
 	-- Keys ------------------------------------------------------------------
-	local keys = Card(content, "Keys", 0, top - 500, CW, 64)
+	local keys = Card(content, "Keys and look", 0, top - 500, CW, 96)
 	local keyRow = Row(keys, nil)
 	local x = 0
 	for _, entry in ipairs(Keys.ACTIONS) do
 		local label = keyRow:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
 		label:SetPoint("LEFT", x, 0)
 		label:SetText(entry.label)
-		local setter = KeySetter(keyRow, entry.action)
+		Clean:Text(label, "muted")
+		local setter = KeySetter(keyRow, entry.action, true)
 		setter:SetPoint("LEFT", label, "RIGHT", 10, 0)
 		OnRefresh(function() setter:Refresh() end)
 		x = x + COL + 10
@@ -586,6 +632,14 @@ local function Build()
 		function() return RPVoiceMinimap.IsShown() end,
 		function(v) RPVoiceMinimap.SetShown(v) end)
 	minimap:SetPoint("LEFT", COL + 6, 0)
+	-- Look of this window (account-wide): Legacy or Clean Forever (CleanSkin.lua)
+	local looks, lookNames = {}, {}
+	for _, theme in ipairs(Clean.themes) do
+		looks[#looks + 1] = theme[2]
+		lookNames[theme[2]] = theme[1]
+	end
+	Segmented(Row(keys, "Look"), looks, Clean.GetTheme, Clean.SetTheme, nil,
+		{ labels = lookNames, width = COL - 2 * PAD - LABEL_W - 6 })
 
 	-- Footer ----------------------------------------------------------------
 	local preview = frame:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
@@ -594,9 +648,10 @@ local function Build()
 	preview:SetJustifyH("LEFT")
 	preview:SetTextColor(DIM[1], DIM[2], DIM[3])
 	preview:SetText("Per character · Needs WoW Helper")
+	Clean:Text(preview, "faint")
 	preview:SetWordWrap(true)
 
-	local close = Button(frame, CLOSE or "Close", 90, function() frame:Hide() end)
+	local close = Button(frame, CLOSE or "Close", 90, function() frame:Hide() end, "primary")
 	close:SetPoint("BOTTOMRIGHT", -30, 20)
 	local tagBtn = Button(frame, "Show tag", 90, function()
 		Core.Print("Tag: " .. RPV.BuildTag(Core.SpeakerInfo(nil)))

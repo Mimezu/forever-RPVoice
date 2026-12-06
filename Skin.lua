@@ -112,6 +112,7 @@ function S.Button(button)
     button:HookScript("OnMouseUp",function() pressed=false; Update() end)
     button:HookScript("OnHide",function() pressed=false; Update() end)
     button:HookScript("OnEnable",Update); button:HookScript("OnDisable",Update)
+    button.legacyArt,button.legacyHover=art,hover
     return art
 end
 
@@ -144,6 +145,12 @@ function S.Frame(container,heading)
     drag:SetHeight(20); drag:EnableMouse(true); drag:RegisterForDrag("LeftButton")
     drag:SetScript("OnDragStart",function() container:StartMoving() end)
     drag:SetScript("OnDragStop",function() container:StopMovingOrSizing() end)
+    -- Clean Forever (CleanSkin.lua) covers the leather, hides the metal and
+    -- this close button, and shows its own while that look is chosen.
+    if S.Clean then
+        S.Clean:Add(container,"window",{textures={background},frames={border,close},heading=heading,
+            chrome=chrome,inset=S.Clean.WINDOW_INSET,onClose=function() container:Hide() end})
+    end
     return chrome,close
 end
 

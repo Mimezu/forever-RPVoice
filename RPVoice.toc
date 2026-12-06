@@ -2,7 +2,7 @@
 ## Title: RP Voice
 ## Notes: Rewrites your chat line in your character's roleplay voice (with WoW Helper and BridgeControl). /rpv
 ## Author: Mimezu
-## Version: 0.7.1
+## Version: 0.8.0
 ## SavedVariables: RPVoiceDB
 ## SavedVariablesPerCharacter: RPVoiceCharDB
 ## IconTexture: Interface\Icons\INV_Misc_Note_02
@@ -13,5 +13,6 @@ Tag.lua
 Keys.lua
 RPVoice.lua
 Skin.lua
+CleanSkin.lua
 Minimap.lua
 Options.lua
